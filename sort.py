@@ -32,6 +32,8 @@ from filterpy.kalman import KalmanFilter
 
 np.random.seed(0)
 
+import logging
+logger = logging.getLogger(__name__)
 
 def linear_assignment(cost_matrix):
   try:
@@ -459,13 +461,17 @@ class Sort(object):
       # 次フレームのBBOXを予測
       bbox = trk.predict_next_bbox()
 
+      # 予測BBOXの異常値を確認
+      if bbox is None or not np.all(np.isfinite(bbox)):
+        logger.warning(f"Invalic KF prediction: track_id={int(trk.id + 1)}, bbox={bbox}")
+
       # 予測結果を保存
       results.append({
         "track_id": int(trk.id + 1),
         "bbox": bbox
       })
 
-      return results
+    return results
 
 def parse_args():
     """Parse input arguments."""
